@@ -30,7 +30,7 @@ function pickQuestions(fields) {
   }))
 }
 
-export default function ScienceQuizGame({ activity, onComplete, onExit }) {
+export default function ScienceQuizGame({ activity, onComplete, onExit, passRatio = 0 }) {
   const [questions] = useState(() => pickQuestions(activity?.scienceFields))
 
   const [idx, setIdx]       = useState(0)
@@ -165,6 +165,7 @@ export default function ScienceQuizGame({ activity, onComplete, onExit }) {
             {idx > 0 && picked === null && (
               <p className="text-center text-xs text-carnival-navy/30 mt-3">
                 현재 {score}/{idx}점 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / questions.length)}P
+                {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
               </p>
             )}
           </>

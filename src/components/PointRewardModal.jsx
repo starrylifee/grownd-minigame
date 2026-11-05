@@ -24,19 +24,30 @@ export default function PointRewardModal({ points, message, onClose }) {
         className={`card w-full max-w-sm text-center transition-all duration-500
           ${visible ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
       >
-        {/* 폭죽 이모지 애니메이션 */}
-        <div className="text-5xl animate-bounce mb-2">🎉</div>
-        <div className="text-6xl font-black text-carnival-coral mb-1">
-          +{points}P
-        </div>
-        <p className="text-carnival-navy font-bold text-lg mb-1">포인트 획득!</p>
-        <p className="text-carnival-navy/50 text-sm mb-6">{message}</p>
+        {points > 0 ? (
+          <>
+            {/* 폭죽 이모지 애니메이션 */}
+            <div className="text-5xl animate-bounce mb-2">🎉</div>
+            <div className="text-6xl font-black text-carnival-coral mb-1">
+              +{points}P
+            </div>
+            <p className="text-carnival-navy font-bold text-lg mb-1">포인트 획득!</p>
+            <p className="text-carnival-navy/50 text-sm mb-6">{message}</p>
 
-        <div className="flex justify-center gap-2 mb-4 text-2xl">
-          <span className="animate-bounce" style={{ animationDelay: '0ms' }}>⭐</span>
-          <span className="animate-bounce" style={{ animationDelay: '100ms' }}>⭐</span>
-          <span className="animate-bounce" style={{ animationDelay: '200ms' }}>⭐</span>
-        </div>
+            <div className="flex justify-center gap-2 mb-4 text-2xl">
+              <span className="animate-bounce" style={{ animationDelay: '0ms' }}>⭐</span>
+              <span className="animate-bounce" style={{ animationDelay: '100ms' }}>⭐</span>
+              <span className="animate-bounce" style={{ animationDelay: '200ms' }}>⭐</span>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* 0P: 축하 연출 없이 결과만 */}
+            <div className="text-5xl mb-3">💪</div>
+            <p className="text-carnival-navy font-black text-xl mb-2">이번엔 포인트가 없어요</p>
+            <p className="text-carnival-navy/60 text-base mb-6 leading-relaxed">{message}</p>
+          </>
+        )}
 
         <button onClick={onClose} className="btn-primary w-full">
           🏠 로비로 돌아가기

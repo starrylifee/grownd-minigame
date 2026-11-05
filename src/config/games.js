@@ -63,6 +63,7 @@ export const GAMES = [
     component:         MathQuiz,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0,
   },
   {
     id:                'vocab',
@@ -74,6 +75,7 @@ export const GAMES = [
     component:         VocabGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0,
   },
   {
     id:                'country-quiz',
@@ -85,6 +87,7 @@ export const GAMES = [
     component:         CountryQuizGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0,
   },
   {
     id:                'country-quiz-2',
@@ -96,6 +99,7 @@ export const GAMES = [
     component:         CountryQuizGame2,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0,
   },
   {
     id:                'flag-quiz',
@@ -107,6 +111,7 @@ export const GAMES = [
     component:         FlagQuizGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0,
   },
   {
     id:                'history-quiz',
@@ -118,6 +123,7 @@ export const GAMES = [
     component:         HistoryQuizGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0.6,
   },
   {
     id:                'proverb-chosung',
@@ -129,6 +135,7 @@ export const GAMES = [
     component:         ProverbChosungGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0,
   },
   {
     id:                'idiom-chosung',
@@ -140,6 +147,7 @@ export const GAMES = [
     component:         IdiomChosungGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0,
   },
   {
     id:                'word-meaning',
@@ -151,6 +159,7 @@ export const GAMES = [
     component:         WordMeaningGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0.8,
   },
   {
     id:                'cloze',
@@ -162,6 +171,7 @@ export const GAMES = [
     component:         ClozeGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0.6,
   },
   {
     id:                'science-quiz',
@@ -173,6 +183,7 @@ export const GAMES = [
     component:         ScienceQuizGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0.6,
   },
   {
     id:                'verb-forms',
@@ -184,6 +195,7 @@ export const GAMES = [
     component:         VerbFormsGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0.5,
   },
   {
     id:                'operator-order',
@@ -217,6 +229,7 @@ export const GAMES = [
     component:         EstimateMakerGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
+    defaultPassRatio:  0.4,
   },
   // ── 레거시: 끝말잇기 (학생 난이도 문제로 비공개) ──
   // 다시 살리려면 위 import 2줄과 아래 항목의 주석을 해제하세요.
@@ -290,4 +303,25 @@ export const GAMES = [
 
 export function getGame(id) {
   return GAMES.find(g => g.id === id)
+}
+
+// ── 포인트 합격선 ──────────────────────────────────────────────
+// 점수가 정답 비율로 나오는 게임만 defaultPassRatio를 가진다 (0 = 합격선 없음).
+// 완주형(타자·레이드·퍼즐)·올오어낫싱형(연산 순서·카드·도킹)은 해당 없음.
+// 기본값은 실제 플레이 기록(2026-11)에서 15초 안에 찍은 판과 찬찬히 푼 판을 비교해 정했다.
+
+export function supportsPassRatio(game) {
+  return game?.defaultPassRatio !== undefined
+}
+
+/** 교사 설정값 → 없으면 게임 기본값 → 없으면 0 */
+export function getPassRatio(game, activity) {
+  if (!supportsPassRatio(game)) return 0
+  return activity?.passRatio ?? game.defaultPassRatio
+}
+
+/** 학생에게 보여줄 합격선 문구. 어림 만들기는 게임 안에서 별로 채점하므로 별 개수로 */
+export function formatPassLine(game, ratio) {
+  if (game?.id === 'estimate-maker') return `별 ${Math.round(ratio * 30)}개`
+  return `정답 ${Math.round(ratio * 100)}%`
 }

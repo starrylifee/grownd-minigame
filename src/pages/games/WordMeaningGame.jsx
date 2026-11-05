@@ -29,7 +29,7 @@ function Highlight({ sentence, word }) {
   )
 }
 
-export default function WordMeaningGame({ activity, onComplete, onExit }) {
+export default function WordMeaningGame({ activity, onComplete, onExit, passRatio = 0 }) {
   const [items] = useState(() => pickItems())
 
   const [idx, setIdx]       = useState(0)
@@ -172,6 +172,7 @@ export default function WordMeaningGame({ activity, onComplete, onExit }) {
             {picked === null && idx > 0 && (
               <p className="text-center text-xs text-carnival-navy/30 mt-3">
                 현재 {score}/{idx}점 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / items.length)}P
+                {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
               </p>
             )}
           </>

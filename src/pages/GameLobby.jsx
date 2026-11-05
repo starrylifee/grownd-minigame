@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getAllActivities, getTodayLeaderboard, subscribeToRaidBoss, getClass, isWeekendKST } from '../lib/firestore'
-import { GAMES } from '../config/games'
+import { GAMES, getPassRatio, formatPassLine } from '../config/games'
 
 const TIMED_GAMES = ['word-typing', 'typing', 'math-quiz', 'vocab']
 
@@ -265,7 +265,14 @@ export default function GameLobby() {
                   <span className="font-black text-carnival-navy text-sm leading-tight">{game.name}</span>
                   <span className="text-xs text-carnival-navy/40 mt-0.5">{game.duration}</span>
                   {enabled && act?.pointsPerCompletion ? (
-                    <span className="text-xs text-carnival-orange font-bold mt-1">⭐ {act.pointsPerCompletion}P</span>
+                    <>
+                      <span className="text-xs text-carnival-orange font-bold mt-1">⭐ {act.pointsPerCompletion}P</span>
+                      {getPassRatio(game, act) > 0 && (
+                        <span className="text-xs text-carnival-navy/50 font-bold mt-0.5">
+                          {formatPassLine(game, getPassRatio(game, act))} 이상
+                        </span>
+                      )}
+                    </>
                   ) : enabled ? null : (
                     <span className="text-xs text-gray-400 mt-1">🔒 비활성</span>
                   )}

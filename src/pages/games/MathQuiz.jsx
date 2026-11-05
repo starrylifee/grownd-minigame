@@ -91,7 +91,7 @@ function TimerRing({ timeLeft }) {
   )
 }
 
-export default function MathQuiz({ activity, onComplete, onExit }) {
+export default function MathQuiz({ activity, onComplete, onExit, passRatio = 0 }) {
   const mathType = activity?.mathType || 'single-add'
   const info     = TYPE_INFO[mathType] || TYPE_INFO['single-add']
 
@@ -260,6 +260,7 @@ export default function MathQuiz({ activity, onComplete, onExit }) {
         {correct === null && idx > 0 && (
           <p className="text-center text-xs text-carnival-navy/30 mt-3">
             현재 {score}/{idx}정답 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / TOTAL)}P
+            {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
           </p>
         )}
       </div>

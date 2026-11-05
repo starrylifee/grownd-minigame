@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useAuth }                from '../context/AuthContext'
 import { getActivity, getTodayPlayCount, saveGameScore, savePlayRound, getClass, isWeekendKST, consumePlayAttempt } from '../lib/firestore'
 import { awardPoints }            from '../lib/growndApi'
-import { getGame }                from '../config/games'
+import { getGame, getPassRatio, formatPassLine } from '../config/games'
 import ActivityPasswordModal      from '../components/ActivityPasswordModal'
 import PointRewardModal           from '../components/PointRewardModal'
 
@@ -90,7 +90,18 @@ export default function GameRunner() {
 
     // scoreRatio = 0: 마일스톤 미달성 → API 호출 없이 0포인트 완료
     if (gameResult?.scoreRatio === 0) {
-      setResult({ points: 0, message: '아직 포인트 조건을 달성하지 못했어요. 다시 도전해보세요! 💪' })
+      setResult({ points: 0, message: '아직 포인트 조건을 달성하지 못했어요. 다시 도전해 보세요!' })
+      return
+    }
+
+    // 합격선 미달 (찍기 방지) → API 호출 없이 0포인트 완료
+    const passRatio = getPassRatio(game, activity)
+    const ratio     = gameResult?.scoreRatio
+    if (passRatio > 0 && typeof ratio === 'number' && ratio + 1e-9 < passRatio) {
+      setResult({
+        points:  0,
+        message: `이번 판은 ${formatPassLine(game, ratio)}예요. ${formatPassLine(game, passRatio)} 이상이면 포인트를 받아요. 다시 도전해 보세요!`,
+      })
       return
     }
 
@@ -225,6 +236,7 @@ export default function GameRunner() {
         <GameComponent
           activityId={`${student.classCode}_${gameId}`}
           activity={activity}
+          passRatio={isPracticeMode ? 0 : getPassRatio(game, activity)}
           onComplete={handleComplete}
           onExit={() => navigate('/student/lobby')}
         />

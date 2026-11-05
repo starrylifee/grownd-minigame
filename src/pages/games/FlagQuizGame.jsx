@@ -39,7 +39,7 @@ function isCorrect(item, userAns) {
   return aliases.includes(userAns)
 }
 
-export default function FlagQuizGame({ activity, onComplete, onExit }) {
+export default function FlagQuizGame({ activity, onComplete, onExit, passRatio = 0 }) {
   // 난이도 = 교사 설정 (activity.flagDifficulty). 기본값 'easy'(쉬움 50개국)
   const difficulty = activity?.flagDifficulty === 'hard' ? 'hard' : 'easy'
   const [items] = useState(() => pickItems(DIFFICULTIES[difficulty].pool))
@@ -262,6 +262,7 @@ export default function FlagQuizGame({ activity, onComplete, onExit }) {
             {!isReview && feedback === null && idx > 0 && (
               <p className="text-center text-xs text-carnival-navy/30 mt-3">
                 현재 {Math.round(score * 10) / 10}/{idx}점 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / items.length)}P
+                {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
               </p>
             )}
           </>

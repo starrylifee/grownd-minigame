@@ -38,7 +38,7 @@ function normalize(text) {
   return text.replace(/\s+/g, '')
 }
 
-export default function IdiomChosungGame({ activity, onComplete, onExit }) {
+export default function IdiomChosungGame({ activity, onComplete, onExit, passRatio = 0 }) {
   const [items] = useState(() => pickIdioms())
 
   const [idx, setIdx]               = useState(0)
@@ -218,6 +218,7 @@ export default function IdiomChosungGame({ activity, onComplete, onExit }) {
             {feedback === null && idx > 0 && (
               <p className="text-center text-xs text-carnival-navy/30 mt-3">
                 현재 {Math.round(score * 10) / 10}/{idx}점 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / items.length)}P
+                {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
               </p>
             )}
           </>

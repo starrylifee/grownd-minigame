@@ -77,7 +77,7 @@ function buildQuestion(verb) {
   return { askForm, answer, options: shuffle(opts.slice(0, 4)) }
 }
 
-export default function VerbFormsGame({ activity, onComplete, onExit }) {
+export default function VerbFormsGame({ activity, onComplete, onExit, passRatio = 0 }) {
   const mode = activity?.verbMode === 'typing' ? 'typing' : 'mc'
   const [questions] = useState(() => pickQuestions())
 
@@ -283,6 +283,7 @@ export default function VerbFormsGame({ activity, onComplete, onExit }) {
             {idx > 0 && (picked === null && feedback === null) && (
               <p className="text-center text-xs text-carnival-navy/30 mt-3">
                 현재 {score}/{idx}점 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / questions.length)}P
+                {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
               </p>
             )}
           </>

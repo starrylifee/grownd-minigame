@@ -16,7 +16,7 @@ function pickWords(unit) {
   return shuffled.slice(0, Math.min(TOTAL, shuffled.length))
 }
 
-export default function VocabGame({ activity, onComplete, onExit }) {
+export default function VocabGame({ activity, onComplete, onExit, passRatio = 0 }) {
   const unit = activity?.vocabUnit || 'UNIT 01'
   const [words]    = useState(() => pickWords(unit))
 
@@ -250,6 +250,7 @@ export default function VocabGame({ activity, onComplete, onExit }) {
             {!isReview && feedback === null && idx > 0 && (
               <p className="text-center text-xs text-carnival-navy/30 mt-3">
                 현재 {Math.round(score * 10) / 10}/{idx}점 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / words.length)}P
+                {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
               </p>
             )}
           </>

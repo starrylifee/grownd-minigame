@@ -26,7 +26,7 @@ function syllableHint(word, revealCount = 0) {
 }
 
 export default function CountryQuizGame({
-  activity, onComplete, onExit,
+  activity, onComplete, onExit, passRatio = 0,
   countries = COUNTRIES,
   title     = '🌍 나라 수도 퀴즈',
   badge     = '세계 수도',
@@ -252,6 +252,7 @@ export default function CountryQuizGame({
             {!isReview && feedback === null && idx > 0 && (
               <p className="text-center text-xs text-carnival-navy/30 mt-3">
                 현재 {Math.round(score * 10) / 10}/{idx}점 → 예상 포인트 {Math.round((activity?.pointsPerCompletion || 10) * score / items.length)}P
+                {passRatio > 0 && ` · ${Math.round(passRatio * 100)}% 이상 맞혀야 지급`}
               </p>
             )}
           </>

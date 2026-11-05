@@ -10,7 +10,7 @@ import {
   getStudentRounds, todayKST,
   getStudentPlayCounts, resetTodayPlayCount,
 } from '../lib/firestore'
-import { GAMES } from '../config/games'
+import { GAMES, supportsPassRatio, formatPassLine } from '../config/games'
 import { VOCAB_UNIT_NAMES } from '../data/vocabData'
 import { HISTORY_ERAS } from '../data/historyData'
 import { SCIENCE_FIELDS } from '../data/scienceData'
@@ -114,6 +114,7 @@ function defaultSettingsFor(game) {
     pointsPerCompletion: game.defaultPoints    || 10,
     dailyLimit:          game.defaultDailyLimit || 5,
     practiceMode:        false,
+    ...(supportsPassRatio(game) ? { passRatio: game.defaultPassRatio } : {}),
   }
   if (game.id === 'word-typing') return { ...base, typingLevel: 1 }
   if (game.id === 'typing')      return { ...base, typingLevel: 1 }
@@ -814,6 +815,34 @@ export default function TeacherDashboard() {
                   />
                 </div>
               </div>
+
+              {/* 포인트 합격선 (정답 비율형 게임만) */}
+              {supportsPassRatio(selectedGame) && (() => {
+                const pass = selectedS.passRatio ?? selectedGame.defaultPassRatio
+                return (
+                  <div className="flex items-center justify-between gap-4 bg-carnival-cream rounded-2xl px-4 py-3">
+                    <div>
+                      <p className="text-sm font-bold text-carnival-navy">🎯 포인트 합격선 <span className="font-normal text-carnival-navy/40">(찍기 방지)</span></p>
+                      <p className="text-xs text-carnival-navy/50 mt-0.5">
+                        {pass > 0
+                          ? `${formatPassLine(selectedGame, pass)} 이상일 때만 맞힌 만큼 지급, 못 넘으면 0P`
+                          : '0이면 합격선 없이 맞힌 만큼 지급'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <div className="w-20">
+                        <input
+                          type="number" min="0" max="100" step="10"
+                          value={Math.round(pass * 100)}
+                          onChange={e => updateGameSetting(selectedGameId, 'passRatio', Math.min(100, Math.max(0, Number(e.target.value) || 0)) / 100)}
+                          className="input-field text-sm py-2 text-center"
+                        />
+                      </div>
+                      <span className="text-sm font-bold text-carnival-navy/60">%</span>
+                    </div>
+                  </div>
+                )
+              })()}
 
               {/* ── 우주 도킹 마일스톤 포인트 ── */}
               {selectedGameId === 'space-docking' && (
