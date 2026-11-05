@@ -95,6 +95,14 @@ function measure(kind, v) {
   return round1(v.w * v.h)
 }
 
+/** 합격선(비율) → 필요한 최소 별 개수. 플랫폼은 scoreRatio(소수 둘째 자리 반올림)로 판정하므로 같은 식으로 센다 */
+export function starsNeeded(passRatio) {
+  for (let n = 0; n <= TOTAL * 3; n++) {
+    if (Math.round((n / (TOTAL * 3)) * 100) / 100 + 1e-9 >= passRatio) return n
+  }
+  return TOTAL * 3
+}
+
 /** 오차 → 별 0~3개. 넓이는 2차원이라 기준을 조금 넉넉하게 */
 function grade(kind, target, made) {
   const diff = kind === 'angle' ? Math.abs(made - target) : round1(Math.abs(made - target))
@@ -194,9 +202,10 @@ function reducer(s, a) {
 
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────
 
-export default function EstimateMakerGame({ activity, onComplete, onExit }) {
+export default function EstimateMakerGame({ activity, onComplete, onExit, passRatio = 0 }) {
   const picked = (activity?.estimateKinds || []).filter(k => KIND[k])
   const kinds  = picked.length ? picked : ESTIMATE_KINDS.map(k => k.key)
+  const need   = passRatio > 0 ? starsNeeded(passRatio) : 0   // 포인트를 받으려면 모아야 하는 별
 
   const [s, dispatch] = useReducer(reducer, initialState)
   const startTimeRef  = useRef(Date.now())
@@ -263,6 +272,9 @@ export default function EstimateMakerGame({ activity, onComplete, onExit }) {
             <li>2️⃣ 1~4번은 <strong>참고 크기</strong>를 보면서, 5~8번은 참고가 <strong>3초 뒤 사라지고</strong>, 9~10번은 <strong>눈대중만으로</strong>!</li>
             <li>3️⃣ 화면 속 1cm는 게임 내내 같은 크기예요. 앞 문제에서 감각을 익혀 두세요.</li>
             <li>4️⃣ 목표에 가까울수록 <strong>별 ★★★</strong>. 별을 많이 모을수록 포인트가 커져요.</li>
+            {need > 0 && (
+              <li>🎯 별을 <strong className="text-carnival-coral">{need}개 이상</strong> 모아야 포인트를 받아요. 대충 끌면 모자라요!</li>
+            )}
           </ul>
           <p className="text-sm text-carnival-navy/50">
             출제 영역: {kinds.map(k => KIND[k].short).join(' · ')}
@@ -284,6 +296,13 @@ export default function EstimateMakerGame({ activity, onComplete, onExit }) {
           <p className="text-4xl font-black text-carnival-coral">
             ★ {stars}<span className="text-xl text-carnival-navy/40"> / {max}</span>
           </p>
+          {need > 0 && (
+            <p className={`text-base font-bold ${stars >= need ? 'text-teal-600' : 'text-carnival-coral'}`}>
+              {stars >= need
+                ? `별 ${need}개를 모았어요! 포인트를 받아요.`
+                : `별 ${need}개를 못 채워서 이번엔 포인트가 없어요.`}
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-left text-sm">
             {s.results.map((r, i) => (
               <div key={i} className="flex items-center justify-between bg-carnival-cream rounded-xl px-3 py-1.5">
@@ -296,7 +315,9 @@ export default function EstimateMakerGame({ activity, onComplete, onExit }) {
               </div>
             ))}
           </div>
-          <button onClick={finish} className="btn-primary w-full text-lg">완료하고 포인트 받기 (Enter)</button>
+          <button onClick={finish} className="btn-primary w-full text-lg">
+            {need > 0 && stars < need ? '완료하기' : '완료하고 포인트 받기'} (Enter)
+          </button>
         </div>
       </Shell>
     )
@@ -308,7 +329,7 @@ export default function EstimateMakerGame({ activity, onComplete, onExit }) {
   const reveal = s.phase === 'reveal'
 
   return (
-    <Shell onExit={onExit} idx={s.idx} stars={stars} results={s.results}>
+    <Shell onExit={onExit} idx={s.idx} stars={stars} need={need} results={s.results}>
       <div className="card py-4 px-5 space-y-3">
         <div className="flex items-center justify-between">
           <span className={`badge ${p.stage === 1 ? 'bg-teal-50 text-teal-700' : p.stage === 2 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-carnival-coral'}`}>
@@ -570,7 +591,7 @@ function Stars({ n, small }) {
   )
 }
 
-function Shell({ children, onExit, idx, stars, results }) {
+function Shell({ children, onExit, idx, stars, need = 0, results }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-3">
       <div className="w-full max-w-3xl">
@@ -587,6 +608,11 @@ function Shell({ children, onExit, idx, stars, results }) {
                   ))}
                 </span>
                 {idx + 1} / {TOTAL} · <span className="text-amber-500">★ {stars}</span>
+                {need > 0 && (
+                  <span className={stars >= need ? 'text-teal-600' : 'text-carnival-navy/80'}>
+                    {stars >= need ? '포인트 OK' : `포인트까지 ${need - stars}개`}
+                  </span>
+                )}
               </span>
             )}
             <button onClick={onExit} className="text-sm text-carnival-navy/40 hover:text-carnival-coral transition-colors">

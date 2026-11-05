@@ -22,7 +22,7 @@ import ScienceQuizGame   from '../pages/games/ScienceQuizGame'
 import VerbFormsGame     from '../pages/games/VerbFormsGame'
 import OperatorOrderGame from '../pages/games/OperatorOrderGame'
 import CardTenGame       from '../pages/games/CardTenGame'
-import EstimateMakerGame from '../pages/games/EstimateMakerGame'
+import EstimateMakerGame, { starsNeeded } from '../pages/games/EstimateMakerGame'
 // 레거시: 끝말잇기 (학생 난이도 문제로 비공개, 코드는 보존)
 // import WordChainGame     from '../pages/games/WordChainGame'
 // import WordChainGameEn   from '../pages/games/WordChainGameEn'
@@ -123,7 +123,7 @@ export const GAMES = [
     component:         HistoryQuizGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
-    defaultPassRatio:  0.6,
+    defaultPassRatio:  0.5,
   },
   {
     id:                'proverb-chosung',
@@ -159,7 +159,7 @@ export const GAMES = [
     component:         WordMeaningGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
-    defaultPassRatio:  0.8,
+    defaultPassRatio:  0.6,
   },
   {
     id:                'cloze',
@@ -171,7 +171,7 @@ export const GAMES = [
     component:         ClozeGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
-    defaultPassRatio:  0.6,
+    defaultPassRatio:  0.5,
   },
   {
     id:                'science-quiz',
@@ -183,7 +183,7 @@ export const GAMES = [
     component:         ScienceQuizGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
-    defaultPassRatio:  0.6,
+    defaultPassRatio:  0.5,
   },
   {
     id:                'verb-forms',
@@ -195,7 +195,7 @@ export const GAMES = [
     component:         VerbFormsGame,
     defaultDailyLimit: 5,
     defaultPoints:     10,
-    defaultPassRatio:  0.5,
+    defaultPassRatio:  0.4,
   },
   {
     id:                'operator-order',
@@ -322,6 +322,6 @@ export function getPassRatio(game, activity) {
 
 /** 학생에게 보여줄 합격선 문구. 어림 만들기는 게임 안에서 별로 채점하므로 별 개수로 */
 export function formatPassLine(game, ratio) {
-  if (game?.id === 'estimate-maker') return `별 ${Math.round(ratio * 30)}개`
+  if (game?.id === 'estimate-maker') return `별 ${starsNeeded(ratio)}개`
   return `정답 ${Math.round(ratio * 100)}%`
 }
